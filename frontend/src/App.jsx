@@ -23,7 +23,7 @@ function App() {
 
     try {
       const response = await axios.get(
-        `http://127.0.0.1:8000/research?query=${encodeURIComponent(
+        `https://research-ai-backend.onrender.com/research?query=${encodeURIComponent(
           currentQuery
         )}`
       );
