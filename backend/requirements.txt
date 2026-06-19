@@ -10,3 +10,4 @@ sqlalchemy
 python-multipart
 accelerate
 sentencepiece
+ddgs>=9.0.0
