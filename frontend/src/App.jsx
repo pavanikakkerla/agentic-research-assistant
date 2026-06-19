@@ -2,6 +2,9 @@ import { useState } from "react";
 import axios from "axios";
 import "./App.css";
 
+const API_URL =
+  "https://research-ai-backend.onrender.com";
+
 function App() {
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState([]);
@@ -10,43 +13,55 @@ function App() {
   const handleSend = async () => {
     if (!query.trim()) return;
 
-    const userMessage = {
-      type: "user",
-      text: query,
-    };
+    const userQuery = query;
 
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [
+      ...prev,
+      {
+        type: "user",
+        text: userQuery,
+      },
+    ]);
 
-    const currentQuery = query;
     setQuery("");
     setLoading(true);
 
     try {
       const response = await axios.get(
-        `https://research-ai-backend.onrender.com/research?query=${encodeURIComponent(
-          currentQuery
-        )}`
+        `${API_URL}/research`,
+        {
+          params: {
+            query: userQuery,
+          },
+        }
       );
 
       const data = response.data;
-
-      const aiMessage = {
-        type: "ai",
-        overview: data.overview || "No overview available",
-        details: data.details || [],
-        sources: data.sources || [],
-      };
-
-      setMessages((prev) => [...prev, aiMessage]);
-    } catch (error) {
-      console.error(error);
 
       setMessages((prev) => [
         ...prev,
         {
           type: "ai",
-          overview: "Unable to connect to backend.",
-          details: ["Please check FastAPI server."],
+          overview:
+            data.overview ||
+            "No overview available",
+          details: data.details || [],
+          sources: data.sources || [],
+        },
+      ]);
+    } catch (error) {
+      console.error("Backend Error:", error);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: "ai",
+          overview:
+            "Unable to connect to backend",
+          details: [
+            error?.message ||
+              "Unknown error occurred",
+          ],
           sources: [],
         },
       ]);
@@ -55,21 +70,19 @@ function App() {
     setLoading(false);
   };
 
+  const clearChat = () => {
+    setMessages([]);
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
       handleSend();
     }
   };
 
-  const clearChat = () => {
-    setMessages([]);
-  };
-
   return (
     <div className="app">
-
       <div className="sidebar">
-
         <div className="logo">
           🚀 Research AI
         </div>
@@ -83,16 +96,13 @@ function App() {
 
         <div className="sidebar-bottom">
           <p>Multi-Agent Research System</p>
-          <p>Powered by Web Search</p>
+          <p>Powered by Web Research</p>
         </div>
-
       </div>
 
       <div className="main">
-
         {messages.length === 0 && (
           <div className="hero">
-
             <div className="hero-badge">
               AI Powered Research Assistant
             </div>
@@ -102,48 +112,21 @@ function App() {
             </h1>
 
             <p className="hero-subtitle">
-              Search • Analyze • Summarize • Discover
+              Search • Analyze • Summarize •
+              Discover
             </p>
-
-            <div className="hero-cards">
-
-              <div className="mini-card">
-                🔍 Real-Time Search
-              </div>
-
-              <div className="mini-card">
-                📚 Deep Research
-              </div>
-
-              <div className="mini-card">
-                🧠 AI Summaries
-              </div>
-
-              <div className="mini-card">
-                🌐 Source Verification
-              </div>
-
-            </div>
-
           </div>
         )}
 
         <div className="chat-container">
-
           {messages.map((msg, index) => (
-
             <div key={index}>
-
               {msg.type === "user" ? (
-
                 <div className="user-message">
                   {msg.text}
                 </div>
-
               ) : (
-
                 <div className="ai-message">
-
                   <div className="agent-title">
                     🤖 Research Agent
                   </div>
@@ -151,16 +134,17 @@ function App() {
                   <h3>{msg.overview}</h3>
 
                   <ul>
-                    {msg.details.map((detail, i) => (
-                      <li key={i}>
-                        {detail}
-                      </li>
-                    ))}
+                    {msg.details.map(
+                      (detail, i) => (
+                        <li key={i}>
+                          {detail}
+                        </li>
+                      )
+                    )}
                   </ul>
 
                   {msg.sources.length > 0 && (
                     <div className="sources">
-
                       <h4>Sources</h4>
 
                       {msg.sources.map(
@@ -175,16 +159,11 @@ function App() {
                           </a>
                         )
                       )}
-
                     </div>
                   )}
-
                 </div>
-
               )}
-
             </div>
-
           ))}
 
           {loading && (
@@ -192,11 +171,9 @@ function App() {
               🔎 Researching...
             </div>
           )}
-
         </div>
 
         <div className="input-section">
-
           <input
             type="text"
             placeholder="Ask anything..."
@@ -210,11 +187,8 @@ function App() {
           <button onClick={handleSend}>
             Send
           </button>
-
         </div>
-
       </div>
-
     </div>
   );
 }
