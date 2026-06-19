@@ -9,10 +9,11 @@ from agents.summary_agent import summarize_text
 from pydantic import BaseModel
 from agents.chat_agent import build_query
 
-class ChatRequest(BaseModel):
 
+class ChatRequest(BaseModel):
     session_id: str
     message: str
+
 
 app = FastAPI(
     title="Agentic Research Assistant",
@@ -35,7 +36,6 @@ app.add_middleware(
 
 @app.get("/")
 def root():
-
     return {
         "status": "running",
         "project": "Agentic Research Assistant"
@@ -143,8 +143,6 @@ def research(query: str):
 
         try:
 
-            print("SCRAPING:", source["link"])
-
             scraped = scrape_url(
                 source["link"]
             )
@@ -156,11 +154,36 @@ def research(query: str):
                     + "\n\n"
                 )
 
-            print("DONE:", source["link"])
-
         except Exception as e:
 
-            print("ERROR:", e)
+            print("SCRAPE ERROR:", e)
+
+    if not combined_content:
+
+        return {
+            "success": False,
+            "message": "Unable to extract content"
+        }
+
+    summary_data = summarize_text(
+        combined_content
+    )
+
+    return {
+        "success": True,
+        "query": query,
+        "overview": summary_data["overview"],
+        "details": summary_data["details"],
+        "sources": [
+            source["link"]
+            for source in top_sources
+        ]
+    }
+
+
+# ==========================================
+# CHAT
+# ==========================================
 
 @app.post("/chat")
 def chat(request: ChatRequest):
@@ -189,16 +212,28 @@ def chat(request: ChatRequest):
 
     for source in top_sources:
 
-        scraped = scrape_url(
-            source["link"]
-        )
+        try:
 
-        if scraped["success"]:
-
-            combined_content += (
-                scraped["content"]
-                + "\n\n"
+            scraped = scrape_url(
+                source["link"]
             )
+
+            if scraped["success"]:
+
+                combined_content += (
+                    scraped["content"]
+                    + "\n\n"
+                )
+
+        except Exception:
+            pass
+
+    if not combined_content:
+
+        return {
+            "success": False,
+            "message": "Unable to extract content"
+        }
 
     summary_data = summarize_text(
         combined_content
