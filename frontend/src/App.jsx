@@ -3,7 +3,7 @@ import axios from "axios";
 import "./App.css";
 
 const API_URL =
-  "https://research-ai-backend.onrender.com";
+  "https://agentic-research-assistant-1-drbx.onrender.com";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -13,13 +13,13 @@ function App() {
   const handleSend = async () => {
     if (!query.trim()) return;
 
-    const userQuery = query;
+    const currentQuery = query;
 
     setMessages((prev) => [
       ...prev,
       {
         type: "user",
-        text: userQuery,
+        text: currentQuery,
       },
     ]);
 
@@ -31,7 +31,7 @@ function App() {
         `${API_URL}/research`,
         {
           params: {
-            query: userQuery,
+            query: currentQuery,
           },
         }
       );
@@ -43,24 +43,22 @@ function App() {
         {
           type: "ai",
           overview:
-            data.overview ||
-            "No overview available",
+            data.overview || "No overview available",
           details: data.details || [],
           sources: data.sources || [],
         },
       ]);
     } catch (error) {
-      console.error("Backend Error:", error);
+      console.error(error);
 
       setMessages((prev) => [
         ...prev,
         {
           type: "ai",
           overview:
-            "Unable to connect to backend",
+            "Unable to connect to backend.",
           details: [
-            error?.message ||
-              "Unknown error occurred",
+            "Please check backend deployment.",
           ],
           sources: [],
         },
@@ -70,14 +68,14 @@ function App() {
     setLoading(false);
   };
 
-  const clearChat = () => {
-    setMessages([]);
-  };
-
   const handleKeyDown = (e) => {
     if (e.key === "Enter") {
       handleSend();
     }
+  };
+
+  const clearChat = () => {
+    setMessages([]);
   };
 
   return (
@@ -112,8 +110,7 @@ function App() {
             </h1>
 
             <p className="hero-subtitle">
-              Search • Analyze • Summarize •
-              Discover
+              Search • Analyze • Summarize • Discover
             </p>
           </div>
         )}
