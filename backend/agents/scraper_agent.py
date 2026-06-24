@@ -16,12 +16,13 @@ def scrape_url(url):
         content = trafilatura.extract(
             downloaded,
             include_comments=False,
-            include_tables=True
+            include_tables=True,
+            include_links=True
         )
 
         return {
             "success": True,
-            "content": content[:15000] if content else ""
+            "content": content[:500000] if content else ""
         }
 
     except Exception as e:

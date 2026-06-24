@@ -2,7 +2,7 @@ from ddgs import DDGS
 
 print("SEARCH_AGENT_LOADED")
 
-def search_web(query, max_results=5):
+def search_web(query, max_results=50):
 
     results = []
 
